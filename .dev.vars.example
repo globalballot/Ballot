@@ -1,0 +1,5 @@
+# Local Wrangler preview secrets for the main Next.js Worker (ballot-app).
+# Copy to `.dev.vars` locally (never commit `.dev.vars`).
+# In production, push via: npx wrangler secret put TURNSTILE_SECRET_KEY
+
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

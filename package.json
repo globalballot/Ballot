@@ -1,0 +1,50 @@
+{
+  "name": "ballot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "security:check": "node scripts/check-security-hygiene.mjs",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "node scripts/run-db-tests.mjs",
+    "test:e2e": "playwright test",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:size-check": "npx wrangler deploy --dry-run --outdir .open-next/dry-run",
+    "worker:dev": "wrangler dev --config workers/poll-closer/wrangler.jsonc --test-scheduled",
+    "worker:deploy": "wrangler deploy --config workers/poll-closer/wrangler.jsonc"
+  },
+  "dependencies": {
+    "@opennextjs/cloudflare": "^1.21.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.109.0",
+    "lucide-react": "^1.92.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "jsdom": "^29.1.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.160.1"
+  }
+}

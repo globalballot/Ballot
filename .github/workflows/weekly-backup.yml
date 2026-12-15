@@ -1,0 +1,80 @@
+name: Weekly Encrypted Supabase Backup
+
+on:
+  schedule:
+    # Off-peak Sunday 03:17 UTC to avoid top-of-hour queue congestion
+    - cron: "17 3 * * 0"
+  workflow_dispatch: {}
+
+concurrency:
+  group: supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify backup secrets are configured
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          if [ -z "$DB_URL" ] || [ -z "$PASSPHRASE" ]; then
+            echo "::notice::Set SUPABASE_DB_URL and BACKUP_ENCRYPTION_PASSPHRASE repository secrets to enable encrypted database backups."
+            exit 1
+          fi
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump roles, schema, and data via IPv4 Session Pooler
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          BACKUP_DIR="$RUNNER_TEMP/backup"
+          mkdir -p "$BACKUP_DIR"
+
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$BACKUP_DIR/roles.sql" --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$BACKUP_DIR/schema.sql"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f "$BACKUP_DIR/data.sql" --data-only --use-copy -x "storage.buckets_vectors" -x "storage.vector_indexes"
+
+          test -s "$BACKUP_DIR/schema.sql"
+          test -s "$BACKUP_DIR/data.sql"
+
+      - name: Compress and encrypt backup with AES-256-CBC PBKDF2
+        id: encrypt
+        env:
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+        run: |
+          DATE_UTC="$(date -u +%Y-%m-%d)"
+          TAR_PATH="$RUNNER_TEMP/ballot-backup-${DATE_UTC}.tar.gz"
+          ENC_PATH="$RUNNER_TEMP/ballot-backup-${DATE_UTC}.tar.gz.enc"
+
+          tar -czf "$TAR_PATH" -C "$RUNNER_TEMP/backup" roles.sql schema.sql data.sql
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt \
+            -in "$TAR_PATH" \
+            -out "$ENC_PATH" \
+            -pass env:BACKUP_ENCRYPTION_PASSPHRASE
+
+          test -s "$ENC_PATH"
+          echo "archive_path=$ENC_PATH" >> "$GITHUB_OUTPUT"
+          echo "archive_name=ballot-backup-${DATE_UTC}.tar.gz.enc" >> "$GITHUB_OUTPUT"
+
+      - name: Delete plaintext SQL and tarball immediately
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/backup" "$RUNNER_TEMP"/ballot-backup-*.tar.gz
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.encrypt.outputs.archive_name }}
+          path: ${{ steps.encrypt.outputs.archive_path }}
+          retention-days: 30
+          if-no-files-found: error

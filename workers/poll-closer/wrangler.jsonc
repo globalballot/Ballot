@@ -1,0 +1,19 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "ballot-poll-closer",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  }
+  // Required Cloudflare Worker secrets (configure via `wrangler secret put` — NEVER hardcode):
+  // - SUPABASE_URL: e.g. https://<project-ref>.supabase.co
+  // - SUPABASE_SERVICE_ROLE_KEY: Supabase project service_role key
+  // - MANUAL_TRIGGER_SECRET (optional): Bearer token for POST smoke tests against fetch()
+}

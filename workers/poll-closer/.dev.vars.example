@@ -1,0 +1,10 @@
+# Local Wrangler secrets for the Cron Worker (ballot-poll-closer).
+# Copy to `workers/poll-closer/.dev.vars` locally (never commit `.dev.vars`).
+# In production, push via:
+#   npx wrangler secret put SUPABASE_URL --config workers/poll-closer/wrangler.jsonc
+#   npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --config workers/poll-closer/wrangler.jsonc
+#   npx wrangler secret put MANUAL_TRIGGER_SECRET --config workers/poll-closer/wrangler.jsonc
+
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+MANUAL_TRIGGER_SECRET=local-dev-secret
