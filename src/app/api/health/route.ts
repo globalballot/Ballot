@@ -48,16 +48,21 @@ export async function GET(request: Request) {
       .from("categories")
       .select("id")
       .limit(1)
-      .then(({ error }) => ({ ok: !error }));
+      .then(({ error }) =>
+        error ? { ok: false as const, errorCode: error.code ?? "db_error" } : { ok: true as const }
+      );
 
-    const timeoutProbe = new Promise<{ ok: false }>((resolve) => {
-      timeoutId = setTimeout(() => resolve({ ok: false }), HEALTH_DB_TIMEOUT_MS);
+    const timeoutProbe = new Promise<{ ok: false; errorCode: string }>((resolve) => {
+      timeoutId = setTimeout(
+        () => resolve({ ok: false, errorCode: "timeout" }),
+        HEALTH_DB_TIMEOUT_MS
+      );
     });
 
     const result = await Promise.race([dbProbe, timeoutProbe]);
 
     if (!result.ok) {
-      logWarn("health_db_unreachable");
+      logWarn("health_db_unreachable", { errorCode: result.errorCode });
       return NextResponse.json(
         {
           status: "degraded",

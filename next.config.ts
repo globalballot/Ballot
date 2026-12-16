@@ -46,8 +46,6 @@ function buildContentSecurityPolicy(isProd: boolean): string {
 }
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

@@ -6,6 +6,8 @@ import { hasSupabaseEnv } from "@/lib/config/env";
 import { listCategories } from "@/lib/queries/polls";
 import { getAuthenticatedUser } from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Create Poll",
 };

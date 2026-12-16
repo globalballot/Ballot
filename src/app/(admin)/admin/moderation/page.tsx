@@ -18,6 +18,8 @@ import {
 } from "@/lib/queries/moderation";
 import { getModeratorAuthState } from "@/lib/security/admin-guard";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Moderation Queue",
 };

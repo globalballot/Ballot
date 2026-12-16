@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { signOutAction } from "@/app/(auth)/actions";
 import { hasSupabaseEnv } from "@/lib/config/env";
@@ -42,7 +43,8 @@ async function HeaderAuthControls() {
           !profile.is_suspended &&
           (profile.role === "moderator" || profile.role === "admin")
       );
-    } catch {
+    } catch (err) {
+      unstable_rethrow(err);
       isModerator = false;
     }
   }

@@ -27,7 +27,7 @@ cp .env.example .env.local
 # Populate NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
 # and optional Turnstile keys (see docs/STAGE_3_VERIFICATION.md).
 
-# 3. Apply SQL migrations 0001 -> 0004 in Supabase (see docs/STAGE_2_DB_SETUP.md)
+# 3. Apply SQL migrations 0001 -> 0005 in Supabase (see docs/STAGE_2_DB_SETUP.md)
 
 # 4. Start Next.js development server
 npm run dev

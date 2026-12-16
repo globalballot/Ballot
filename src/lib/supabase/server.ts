@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import { getPublicEnv, hasSupabaseEnv } from "@/lib/config/env";
 import type { Database } from "@/types/database";
 
@@ -51,7 +52,8 @@ export async function getAuthenticatedUser(): Promise<User | null> {
     }
 
     return user;
-  } catch {
+  } catch (err) {
+    unstable_rethrow(err);
     return null;
   }
 }
