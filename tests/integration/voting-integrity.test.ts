@@ -398,18 +398,23 @@ describe.skipIf(!SHOULD_RUN)("Ballot PostgreSQL RLS, anonymity, and concurrency"
     const closurePollId = closurePoll.id;
     createdPollIds.push(closurePollId);
 
-    const { data: seededOptions, error: optInsertErr } = await supabaseAdmin
+    const { data: seededOptionsRaw, error: optInsertErr } = await supabaseAdmin
       .from("poll_options")
       .insert([
         { poll_id: closurePollId, label: "Choice 1", position: 0 },
         { poll_id: closurePollId, label: "Choice 2", position: 1 },
       ])
-      .select("id")
-      .order("position", { ascending: true });
+      .select("id, position");
 
-    if (optInsertErr || !seededOptions || seededOptions.length < 2) {
-      throw new Error("Failed to seed closure poll options.");
+    if (optInsertErr || !seededOptionsRaw || seededOptionsRaw.length < 2) {
+      throw new Error(
+        `Failed to seed closure poll options: ${optInsertErr?.message ?? "unknown"}`
+      );
     }
+
+    const seededOptions = [...seededOptionsRaw].sort(
+      (a, b) => a.position - b.position
+    );
 
     const ballotInputs = [
       ...Array.from({ length: 12 }, () => ({
